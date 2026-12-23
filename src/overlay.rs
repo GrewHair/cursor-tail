@@ -1,7 +1,7 @@
 //! The see-through window on top of Emacs, and the messages from Emacs.
 //!
 //! Emacs writes one line per cursor move to our standard input:
-//!   WINDOW X Y WIDTH HEIGHT RRGGBB LENGTH SHORT_LENGTH TRAIL
+//!   WINDOW X Y WIDTH HEIGHT RRGGBB LENGTH SHORT_LENGTH TRAIL CHAR_WIDTH
 //! X and Y count from the top left of that Emacs window's inside. We end when
 //! Emacs closes the pipe, so nothing is left behind if Emacs dies.
 //!
@@ -169,8 +169,9 @@ fn parse(line: &str) -> Option<Move> {
         length: num()?,
         short_length: num()?,
         trail: num()?,
+        char_width: num()?,
     };
-    (rect.w >= 1.0 && rect.h >= 1.0).then_some(Move {
+    (rect.w >= 1.0 && rect.h >= 1.0 && settings.char_width >= 1.0).then_some(Move {
         window,
         rect,
         rgb,

@@ -106,11 +106,12 @@
       ;; Underline and hollow cursors have no width here.
       (when (<= w 0) (setq w (frame-char-width)))
       (when (and (>= x 0) (>= y 0) (> h 0))
-        (format "%s %d %d %d %d %s %s %s %s\n"
+        (format "%s %d %d %d %d %s %s %s %s %d\n"
                 (frame-parameter nil 'window-id)
                 (+ left x) (+ top y) w h
                 (cursor-tail--color)
-                cursor-tail-seconds cursor-tail-short-seconds cursor-tail-trail)))))
+                cursor-tail-seconds cursor-tail-short-seconds cursor-tail-trail
+                (frame-char-width))))))
 
 (defun cursor-tail--send ()
   "Tell the program where the cursor is now."

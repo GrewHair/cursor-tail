@@ -35,6 +35,9 @@ The first start downloads the helper (under 1 MB) from this repo's
 builds it from the source here. The package refuses a file with the wrong SHA-256.
 To use your own build, set `cursor-tail-program`.
 
+It follows the cursor everywhere in an Emacs window: insert mode, the minibuffer
+(`:`, `/`, `M-x`) and from one split to another. Not from one frame to another.
+
 ## Settings
 
 | Variable | Default | Meaning |

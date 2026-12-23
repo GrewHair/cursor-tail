@@ -1,6 +1,6 @@
 [package]
 name = "cursor-tail"
-version = "0.1.0"
+version = "0.2.1"
 edition = "2021"
 license = "MIT"
 description = "Draws a Neovide-like cursor tail over Emacs on Windows"

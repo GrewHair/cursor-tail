@@ -37,6 +37,7 @@ fn main() -> std::io::Result<()> {
             length: 0.15,
             short_length: 0.04,
             trail: 1.0,
+            char_width: 16.0,
         },
     );
     let (w, h) = (1000usize, 700usize);

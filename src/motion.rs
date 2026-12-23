@@ -23,6 +23,8 @@ pub struct Settings {
     pub short_length: f32,
     /// 1: the front jumps and the tail follows. 0: the cursor flies as one block.
     pub trail: f32,
+    /// How wide a character is. The cursor itself can be a thin bar.
+    pub char_width: f32,
 }
 
 /// Top left, top right, bottom right, bottom left; relative to the middle.
@@ -116,7 +118,10 @@ impl Cursor {
         let max = ahead.iter().copied().fold(f32::NEG_INFINITY, f32::max);
         for (i, c) in self.corners.iter_mut().enumerate() {
             let to = corner_of(rect, i);
-            let cells = ((to.0 - c.target.0) / rect.w, (to.1 - c.target.1) / rect.h);
+            let cells = (
+                (to.0 - c.target.0) / s.char_width,
+                (to.1 - c.target.1) / rect.h,
+            );
             c.length = if cells.0.abs() <= 2.001 && cells.1.abs() < 0.001 {
                 s.length.min(s.short_length)
             } else {
@@ -158,6 +163,7 @@ mod tests {
         length: 0.15,
         short_length: 0.04,
         trail: 1.0,
+        char_width: 16.0,
     };
     const A: Rect = Rect {
         x: 100.0,
@@ -219,6 +225,17 @@ mod tests {
         c.place(A);
         c.go(Rect { x: 116.0, ..A }, &S);
         assert!(run(&mut c) < 0.12);
+    }
+
+    #[test]
+    fn typing_with_a_thin_cursor_is_quick_too() {
+        let bar = Rect { w: 2.0, ..A };
+        let mut c = Cursor::default();
+        c.place(bar);
+        c.go(Rect { x: 116.0, ..bar }, &S);
+        assert!(run(&mut c) < 0.12);
+        c.go(Rect { x: 900.0, ..bar }, &S);
+        assert!(run(&mut c) > 0.15);
     }
 
     #[test]
