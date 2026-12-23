@@ -1,0 +1,13 @@
+[package]
+name = "cursor-tail"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Draws a Neovide-like cursor tail over Emacs on Windows"
+repository = "https://github.com/GrewHair/cursor-tail"
+
+[profile.release]
+strip = true
+lto = true
+panic = "abort"
+codegen-units = 1
