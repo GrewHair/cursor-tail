@@ -2,7 +2,7 @@
 
 ;; Copyright (c) 2026 GrewHair
 ;; SPDX-License-Identifier: MIT
-;; Version: 0.1.0
+;; Version: 0.2.1
 ;; Package-Requires: ((emacs "31.1"))
 ;; Keywords: convenience, frames
 ;; URL: https://github.com/GrewHair/cursor-tail
@@ -37,10 +37,10 @@
   "The program that draws the tail. Nil: download it when it is first needed."
   :type '(choice (const :tag "Download" nil) file))
 
-(defconst cursor-tail--version "0.1.0"
+(defconst cursor-tail--version "0.2.1"
   "Which release of the program to download.")
 
-(defconst cursor-tail--sha256 "d8e6afaaa86cc2f7a723e469d3917a92e3aaa54a9b20b57c38cf64914b9db441"
+(defconst cursor-tail--sha256 "e2b62dc9d07e704420b2ee13331b893e98f61fbe9dabbbe618555b50ac7ac94b"
   "The fingerprint of that program. Anything else is refused.")
 
 (defcustom cursor-tail-seconds 0.15
