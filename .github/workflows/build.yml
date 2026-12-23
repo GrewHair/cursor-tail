@@ -17,7 +17,7 @@ jobs:
       # One file that runs without the Visual C++ runtime.
       RUSTFLAGS: -C target-feature=+crt-static
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: cargo test --locked
       - run: cargo build --release --locked
       - run: (Get-FileHash target/release/cursor-tail.exe).Hash.ToLower()

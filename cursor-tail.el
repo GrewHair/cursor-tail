@@ -40,7 +40,7 @@
 (defconst cursor-tail--version "0.1.0"
   "Which release of the program to download.")
 
-(defconst cursor-tail--sha256 "@SHA@"
+(defconst cursor-tail--sha256 "d8e6afaaa86cc2f7a723e469d3917a92e3aaa54a9b20b57c38cf64914b9db441"
   "The fingerprint of that program. Anything else is refused.")
 
 (defcustom cursor-tail-seconds 0.15
