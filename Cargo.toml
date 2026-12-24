@@ -1,10 +1,18 @@
 [package]
 name = "cursor-tail"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2021"
 license = "MIT"
-description = "Draws a Neovide-like cursor tail over Emacs on Windows"
+description = "Draws a Neovide-like cursor tail over Emacs on Windows and Wayland"
 repository = "https://github.com/GrewHair/cursor-tail"
+
+[[bin]]
+name = "cursor-tail"
+path = "src/main.rs"
+
+[lib]
+name = "cursor_tail_gtk"
+crate-type = ["cdylib"]
 
 [profile.release]
 strip = true

@@ -10,18 +10,38 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            built: cursor-tail.exe
+            asset: cursor-tail.exe
+            # One file that runs without the Visual C++ runtime.
+            flags: -C target-feature=+crt-static
+          - os: ubuntu-22.04 # an older one, so that the library works on older systems
+            built: libcursor_tail_gtk.so
+            asset: cursor-tail-gtk-x64.so
+    runs-on: ${{ matrix.os }}
     permissions:
-      contents: write # to attach the program to the release
+      contents: write # to attach the files to the release
+    defaults:
+      run:
+        shell: bash
     env:
-      # One file that runs without the Visual C++ runtime.
-      RUSTFLAGS: -C target-feature=+crt-static
+      RUSTFLAGS: ${{ matrix.flags }}
     steps:
       - uses: actions/checkout@v5
       - run: cargo test --locked
       - run: cargo build --release --locked
-      - run: (Get-FileHash target/release/cursor-tail.exe).Hash.ToLower()
+      - run: mv target/release/${{ matrix.built }} ${{ matrix.asset }} && sha256sum ${{ matrix.asset }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
       - if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME target/release/cursor-tail.exe --title $env:GITHUB_REF_NAME --generate-notes
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes || true
+          gh release upload "$GITHUB_REF_NAME" ${{ matrix.asset }}

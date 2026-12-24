@@ -1,15 +1,14 @@
 //! The see-through window on top of Emacs, and the messages from Emacs.
 //!
-//! Emacs writes one line per cursor move to our standard input:
-//!   WINDOW X Y WIDTH HEIGHT RRGGBB LENGTH SHORT_LENGTH TRAIL CHAR_WIDTH
-//! X and Y count from the top left of that Emacs window's inside. We end when
-//! Emacs closes the pipe, so nothing is left behind if Emacs dies.
+//! Emacs writes one line per cursor move to our standard input, see message.rs. We end
+//! when Emacs closes the pipe, so nothing is left behind if Emacs dies.
 //!
 //! With the argument `--test` it also draws when Emacs isn't in front, and prints
 //! how many frames each move took and how long the slowest took to draw. It doesn't
 //! wait for the screen then, because Windows hardly draws while the screen is locked.
 
-use crate::motion::{Cursor, Rect, Settings};
+use crate::message::{parse, Move};
+use crate::motion::Cursor;
 use crate::paint;
 use std::ffi::c_void;
 use std::io::BufRead;
@@ -143,41 +142,8 @@ const WM_QUIT: u32 = 0x12;
 const EX_STYLE: u32 = 0x80000 | 0x20 | 0x80 | 0x0800_0000 | 0x8;
 const POPUP: u32 = 0x8000_0000;
 
-struct Move {
-    window: usize,
-    rect: Rect,
-    rgb: u32,
-    settings: Settings,
-}
-
 /// The newest move. Older ones that weren't drawn yet don't matter.
 static NEXT: Mutex<Option<Move>> = Mutex::new(None);
-
-fn parse(line: &str) -> Option<Move> {
-    let mut f = line.split_ascii_whitespace();
-    let window = f.next()?.parse().ok()?;
-    let mut num = || f.next()?.parse::<f32>().ok().filter(|v| v.is_finite());
-    let rect = Rect {
-        x: num()?,
-        y: num()?,
-        w: num()?,
-        h: num()?,
-    };
-    let rgb = u32::from_str_radix(f.next()?, 16).ok()?;
-    let mut num = || f.next()?.parse::<f32>().ok().filter(|v| v.is_finite());
-    let settings = Settings {
-        length: num()?,
-        short_length: num()?,
-        trail: num()?,
-        char_width: num()?,
-    };
-    (rect.w >= 1.0 && rect.h >= 1.0 && settings.char_width >= 1.0).then_some(Move {
-        window,
-        rect,
-        rgb,
-        settings,
-    })
-}
 
 struct Overlay {
     hwnd: Handle,
